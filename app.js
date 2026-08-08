@@ -18,6 +18,10 @@ const cartEl = document.getElementById("cart");
 const cartToggle = document.getElementById("cartToggle");
 const cartClose = document.getElementById("cartClose");
 const cartOverlay = document.getElementById("cartOverlay");
+const openAllOverlay = document.getElementById("openAllOverlay");
+const openAllModal = document.getElementById("openAllModal");
+const openAllModalClose = document.getElementById("openAllModalClose");
+const openAllLinksEl = document.getElementById("openAllLinks");
 
 function findProduct(id) {
   return ALL_PRODUCTS.find((p) => p.id === id);
@@ -74,10 +78,29 @@ function calculateTotal() {
 }
 
 function openAllInVkusVill() {
-  Object.values(cart).forEach((entry) => {
+  const entries = Object.values(cart);
+  if (entries.length === 0) return;
+  openAllLinksEl.innerHTML = "";
+
+  entries.forEach((entry) => {
     const product = findProduct(entry.id);
-    if (product) window.open(product.url, "_blank");
+    if (!product) return;
+    const link = document.createElement("a");
+    link.className = "modal-link";
+    link.href = product.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.innerHTML = `<span>${product.name} ×${entry.quantity}</span><span class="modal-link-arrow">Открыть →</span>`;
+    openAllLinksEl.appendChild(link);
   });
+
+  openAllOverlay.classList.add("open");
+  openAllModal.classList.add("open");
+}
+
+function closeOpenAllModal() {
+  openAllOverlay.classList.remove("open");
+  openAllModal.classList.remove("open");
 }
 
 function copyCartToText() {
@@ -262,6 +285,9 @@ function closeCartPanel() {
 cartToggle.addEventListener("click", openCartPanel);
 cartClose.addEventListener("click", closeCartPanel);
 cartOverlay.addEventListener("click", closeCartPanel);
+
+openAllModalClose.addEventListener("click", closeOpenAllModal);
+openAllOverlay.addEventListener("click", closeOpenAllModal);
 
 renderTabs();
 renderProducts();
