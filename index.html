@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой Рацион — ВкусВилл</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <h1>🎁 Мой Рацион</h1>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Поиск по названию...">
+      <span>🔍</span>
+    </div>
+    <button class="cart-toggle" id="cartToggle">🛒 <span id="cartCount">0</span></button>
+  </div>
+  <p class="header-hint">💡 Выбирай блюда, добавляй в корзину, покупай в ВВ!</p>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<main class="layout">
+  <section class="grid-wrap">
+    <h2 class="category-title" id="categoryTitle"></h2>
+    <section class="grid" id="productGrid"></section>
+  </section>
+
+  <aside class="cart" id="cart">
+    <div class="cart-header">
+      <h2>🛒 Ваша корзина</h2>
+      <button class="cart-close" id="cartClose">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-empty" id="cartEmpty">Добавь товары →</div>
+
+    <div class="cart-footer">
+      <div class="cart-total">Итого: <span id="cartTotal">0</span> ₽</div>
+      <button class="btn btn-gray" id="clearCartBtn">Очистить корзину</button>
+      <button class="btn btn-green" id="openAllBtn">Открыть все в ВВ</button>
+      <button class="btn btn-blue" id="copyCartBtn">Скопировать корзину</button>
+    </div>
+  </aside>
+</main>
+
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
