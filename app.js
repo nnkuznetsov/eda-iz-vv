@@ -110,53 +110,85 @@ function renderTabs() {
   });
 }
 
+function createProductCard(product) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    ${
+      product.image
+        ? `<img class="card-image" src="${product.image}" alt="${product.name}" onerror="this.replaceWith(Object.assign(document.createElement('div'), {className: 'card-image-placeholder', textContent: '🍽️'}))">`
+        : `<div class="card-image-placeholder">🍽️</div>`
+    }
+    <div class="card-body">
+      <div class="card-name">${product.name}</div>
+      ${product.note ? `<div class="card-note">${product.note}</div>` : ""}
+      ${product.recommendation ? `<div class="card-recommendation">📌 ${product.recommendation}</div>` : ""}
+      <div class="card-footer">
+        <span class="card-price">${formatPrice(product.price)}</span>
+        <button class="card-add" data-id="${product.id}">+ В корзину</button>
+      </div>
+    </div>
+  `;
+
+  card.addEventListener("click", () => window.open(product.url, "_blank"));
+
+  const addBtn = card.querySelector(".card-add");
+  addBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    addToCart(product.id);
+    addBtn.classList.remove("added");
+    void addBtn.offsetWidth;
+    addBtn.classList.add("added");
+  });
+
+  return card;
+}
+
+function buildGrid(items) {
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  items.forEach((product) => grid.appendChild(createProductCard(product)));
+  return grid;
+}
+
 function renderProducts() {
-  const category = TABS.find((c) => c.key === currentCategoryKey);
-  categoryTitle.textContent = category.label;
+  const activeTab = TABS.find((c) => c.key === currentCategoryKey);
+  categoryTitle.textContent = activeTab.label;
 
   const term = searchTerm.trim().toLowerCase();
-  const filtered = category.items.filter((p) => p.name.toLowerCase().includes(term));
-
   productGrid.innerHTML = "";
 
+  if (currentCategoryKey === "all") {
+    let anyResults = false;
+    CATEGORIES.forEach((cat) => {
+      const filtered = cat.items.filter((p) => p.name.toLowerCase().includes(term));
+      if (filtered.length === 0) return;
+      anyResults = true;
+
+      const section = document.createElement("div");
+      section.className = "category-section";
+
+      const heading = document.createElement("h3");
+      heading.className = "category-section-title";
+      heading.textContent = `${cat.label} (${filtered.length})`;
+      section.appendChild(heading);
+
+      section.appendChild(buildGrid(filtered));
+      productGrid.appendChild(section);
+    });
+
+    if (!anyResults) {
+      productGrid.innerHTML = `<div class="no-results">Ничего не найдено</div>`;
+    }
+    return;
+  }
+
+  const filtered = activeTab.items.filter((p) => p.name.toLowerCase().includes(term));
   if (filtered.length === 0) {
     productGrid.innerHTML = `<div class="no-results">Ничего не найдено</div>`;
     return;
   }
-
-  filtered.forEach((product) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `
-      ${
-        product.image
-          ? `<img class="card-image" src="${product.image}" alt="${product.name}" onerror="this.replaceWith(Object.assign(document.createElement('div'), {className: 'card-image-placeholder', textContent: '🍽️'}))">`
-          : `<div class="card-image-placeholder">🍽️</div>`
-      }
-      <div class="card-body">
-        <div class="card-name">${product.name}</div>
-        ${product.note ? `<div class="card-note">${product.note}</div>` : ""}
-        ${product.recommendation ? `<div class="card-recommendation">📌 ${product.recommendation}</div>` : ""}
-        <div class="card-footer">
-          <span class="card-price">${formatPrice(product.price)}</span>
-          <button class="card-add" data-id="${product.id}">+ В корзину</button>
-        </div>
-      </div>
-    `;
-
-    card.addEventListener("click", () => window.open(product.url, "_blank"));
-
-    const addBtn = card.querySelector(".card-add");
-    addBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      addToCart(product.id);
-      addBtn.classList.remove("added");
-      void addBtn.offsetWidth;
-      addBtn.classList.add("added");
-    });
-
-    productGrid.appendChild(card);
-  });
+  productGrid.appendChild(buildGrid(filtered));
 }
 
 function renderCart() {

@@ -139,6 +139,22 @@ body {
   gap: 18px;
 }
 
+.category-section {
+  margin-bottom: 36px;
+}
+
+.category-section:last-child {
+  margin-bottom: 0;
+}
+
+.category-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gray-mid);
+}
+
 /* Product card */
 .card {
   background: white;
